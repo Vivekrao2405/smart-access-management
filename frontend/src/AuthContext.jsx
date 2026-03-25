@@ -8,20 +8,26 @@ export const AuthProvider = ({ children }) => {
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  const login = (username, password) => {
-    // Mock login logic
-    if (username === 'admin' && password === 'admin') {
-      const adminUser = { id: 1, name: 'Admin', role: 'admin', username };
-      setUser(adminUser);
-      localStorage.setItem('sams_user', JSON.stringify(adminUser));
-      return true;
-    } else if (username === 'user' && password === 'user') {
-      const regularUser = { id: 2, name: 'Employee User', role: 'user', username };
-      setUser(regularUser);
-      localStorage.setItem('sams_user', JSON.stringify(regularUser));
-      return true;
+  const login = async (username, password) => {
+    try {
+      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+        localStorage.setItem('sams_user', JSON.stringify(userData));
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Login failed", error);
+      return false;
     }
-    return false;
   };
 
   const logout = () => {
